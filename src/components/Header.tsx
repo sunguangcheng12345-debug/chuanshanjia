@@ -24,10 +24,14 @@ export const Header: React.FC<HeaderProps> = ({
     { key: 'settlement', label: '结算中心' },
   ];
 
-  // Only Admin accounts see "账号管理"
+  // Admin accounts see "账号管理" and "团长商品绑定"
   const navTabs =
     userRole === 'admin'
-      ? [...baseTabs, { key: 'accounts' as TabKey, label: '账号管理' }]
+      ? [
+          ...baseTabs,
+          { key: 'accounts' as TabKey, label: '账号管理' },
+          { key: 'bindings' as TabKey, label: '团长商品绑定' },
+        ]
       : baseTabs;
 
   return (
@@ -52,11 +56,11 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Navigation Tabs: 商品报名查询, 订单中心, 结算中心, [账号管理 (仅 Admin 可见)] */}
+          {/* Navigation Tabs: 商品报名查询, 订单中心, 结算中心, 账号管理, 团长商品绑定 */}
           <nav className="flex items-center gap-1 sm:gap-2 lg:gap-3">
             {navTabs.map((tab) => {
               const isActive = currentTab === tab.key;
-              const isAdminTab = tab.key === 'accounts';
+              const isAdminTab = tab.key === 'accounts' || tab.key === 'bindings';
               return (
                 <button
                   key={tab.key}

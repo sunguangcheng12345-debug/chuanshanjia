@@ -1,10 +1,19 @@
 import React, { useState } from 'react';
-import { TabKey, UserRole, ProductRegistration, OrderItem, SettlementItem, CustomerAccount } from './types';
+import {
+  TabKey,
+  UserRole,
+  ProductRegistration,
+  OrderItem,
+  SettlementItem,
+  CustomerAccount,
+  LeaderProductBinding,
+} from './types';
 import {
   INITIAL_PRODUCT_REGISTRATIONS,
   INITIAL_ORDERS,
   INITIAL_SETTLEMENTS,
   INITIAL_CUSTOMERS,
+  INITIAL_BINDINGS,
 } from './mockData';
 
 import { Header } from './components/Header';
@@ -12,6 +21,7 @@ import { ProductRegistrations } from './components/ProductRegistrations';
 import { OrderCenter } from './components/OrderCenter';
 import { SettlementCenter } from './components/SettlementCenter';
 import { AccountManagement } from './components/AccountManagement';
+import { ProductBindingManagement } from './components/ProductBindingManagement';
 import {
   UploadInvoiceModal,
   ContractSignModal,
@@ -23,7 +33,7 @@ export default function App() {
   // Navigation State (Default to 商品报名查询)
   const [currentTab, setCurrentTab] = useState<TabKey>('registrations');
 
-  // User Role State: default to 'admin' so the user can directly see and use "账号管理"
+  // User Role State: default to 'admin' so the user can directly see and use "账号管理" & "团长商品绑定"
   const [userRole, setUserRole] = useState<UserRole>('admin');
 
   // Empty mode control
@@ -38,6 +48,7 @@ export default function App() {
   const [orders] = useState<OrderItem[]>(INITIAL_ORDERS);
   const [settlements, setSettlements] = useState<SettlementItem[]>(INITIAL_SETTLEMENTS);
   const [customers, setCustomers] = useState<CustomerAccount[]>(INITIAL_CUSTOMERS);
+  const [bindings, setBindings] = useState<LeaderProductBinding[]>(INITIAL_BINDINGS);
 
   // Modal States
   const [isUploadInvoiceOpen, setIsUploadInvoiceOpen] = useState(false);
@@ -100,12 +111,114 @@ export default function App() {
     setCustomers((prev) =>
       prev.map((c) => (c.id === id ? { ...c, ...updates } : c))
     );
+    // Also sync companyName / contactPerson in bindings if company name changes
+    if (updates.companyName || updates.contactPerson || updates.phone || updates.accountType) {
+      setBindings((prev) =>
+        prev.map((b) => {
+          if (b.customerId === id) {
+            return {
+              ...b,
+              companyName: updates.companyName || b.companyName,
+              contactPerson: updates.contactPerson !== undefined ? updates.contactPerson : b.contactPerson,
+              phone: updates.phone !== undefined ? updates.phone : b.phone,
+              accountType: updates.accountType || b.accountType,
+            };
+          }
+          return b;
+        })
+      );
+    }
     showToast('客户账号信息已更新');
   };
 
   const handleDeleteCustomer = (id: string) => {
     setCustomers((prev) => prev.filter((c) => c.id !== id));
     showToast('客户账号已删除');
+  };
+
+  // Product Binding Handlers
+  const handleAddBinding = (newBinding: {
+    customerId: string;
+    companyName: string;
+    contactPerson?: string;
+    phone?: string;
+    accountType?: CustomerAccount['accountType'];
+    productId: string;
+    productName?: string;
+    productImg?: string;
+    shopName?: string;
+    price?: number;
+    commissionRate?: number;
+    status: 'active' | 'disabled';
+    remark?: string;
+  }) => {
+    const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+    const item: LeaderProductBinding = {
+      ...newBinding,
+      id: `BIND-${String(bindings.length + 1).padStart(3, '0')}`,
+      boundAt: nowStr,
+      boundBy: '平台管理员 (Admin)',
+    };
+    setBindings([item, ...bindings]);
+    showToast(`成功将商品【${newBinding.productId}】绑定至公司【${newBinding.companyName}】！`);
+  };
+
+  const handleBatchAddBindings = (customerId: string, productIds: string[], remark?: string) => {
+    const cust = customers.find((c) => c.id === customerId);
+    if (!cust) return;
+
+    const nowStr = new Date().toISOString().replace('T', ' ').substring(0, 19);
+    let addedCount = 0;
+
+    const newItems: LeaderProductBinding[] = [];
+
+    productIds.forEach((pid, idx) => {
+      // Avoid duplicate
+      const alreadyExists = bindings.some(
+        (b) => (b.customerId === cust.id || b.companyName === cust.companyName) && b.productId === pid
+      );
+      if (!alreadyExists && !newItems.some((n) => n.productId === pid)) {
+        const matched = productRegistrations.find((p) => p.productId === pid);
+        newItems.push({
+          id: `BIND-${String(bindings.length + addedCount + 1).padStart(3, '0')}`,
+          customerId: cust.id,
+          companyName: cust.companyName,
+          contactPerson: cust.contactPerson,
+          phone: cust.phone,
+          accountType: cust.accountType,
+          productId: pid,
+          productName: matched?.productName || `商品ID: ${pid}`,
+          productImg: matched?.productImg,
+          shopName: matched?.shopName,
+          price: matched?.price,
+          commissionRate: matched?.commissionRate,
+          status: 'active',
+          boundAt: nowStr,
+          boundBy: '平台管理员 (Admin)',
+          remark: remark || undefined,
+        });
+        addedCount++;
+      }
+    });
+
+    if (newItems.length > 0) {
+      setBindings([...newItems, ...bindings]);
+      showToast(`成功为【${cust.companyName}】批量绑定 ${newItems.length} 个商品！`);
+    } else {
+      showToast('所有输入的商品ID此前均已绑定，无需重复添加');
+    }
+  };
+
+  const handleUpdateBinding = (id: string, updates: Partial<LeaderProductBinding>) => {
+    setBindings((prev) =>
+      prev.map((b) => (b.id === id ? { ...b, ...updates } : b))
+    );
+    showToast('绑定配置已更新');
+  };
+
+  const handleDeleteBinding = (id: string) => {
+    setBindings((prev) => prev.filter((b) => b.id !== id));
+    showToast('已删除该商品绑定记录');
   };
 
   return (
@@ -161,6 +274,19 @@ export default function App() {
             onAddCustomer={handleAddCustomer}
             onUpdateCustomer={handleUpdateCustomer}
             onDeleteCustomer={handleDeleteCustomer}
+          />
+        )}
+
+        {/* 团长商品绑定 (只有 Admin 角色可见并可访问) */}
+        {currentTab === 'bindings' && userRole === 'admin' && (
+          <ProductBindingManagement
+            customers={customers}
+            bindings={bindings}
+            productRegistrations={productRegistrations}
+            onAddBinding={handleAddBinding}
+            onBatchAddBindings={handleBatchAddBindings}
+            onUpdateBinding={handleUpdateBinding}
+            onDeleteBinding={handleDeleteBinding}
           />
         )}
       </main>

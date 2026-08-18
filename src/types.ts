@@ -1,8 +1,27 @@
-export type TabKey = 'registrations' | 'orders' | 'settlement' | 'accounts';
+export type TabKey = 'registrations' | 'orders' | 'settlement' | 'accounts' | 'bindings';
 
 export type UserRole = 'admin' | 'customer';
 
 export type SettlementSubTab = 'settlement_list' | 'invoice_list';
+
+export interface LeaderProductBinding {
+  id: string;
+  customerId: string; // 关联的客户账号ID
+  companyName: string; // 公司名称 (从账号管理中获取)
+  contactPerson?: string; // 联系人
+  phone?: string; // 联系方式
+  accountType?: '一级团长' | '招商机构' | 'KA商家' | '供应链服务商';
+  productId: string; // 商品 ID (管理员手动输入)
+  productName?: string; // 商品名称
+  productImg?: string;
+  shopName?: string;
+  price?: number;
+  commissionRate?: number;
+  status: 'active' | 'disabled'; // 绑定状态
+  boundAt: string; // 绑定时间
+  boundBy: string; // 绑定人 (如 '平台管理员')
+  remark?: string; // 备注
+}
 
 export interface CustomerAccount {
   id: string;

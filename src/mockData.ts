@@ -1,4 +1,4 @@
-import { ActivityItem, ProductRegistration, OrderItem, SettlementItem, CustomerAccount } from './types';
+import { ActivityItem, ProductRegistration, OrderItem, SettlementItem, CustomerAccount, LeaderProductBinding } from './types';
 
 export const INITIAL_CUSTOMERS: CustomerAccount[] = [
   {
@@ -329,3 +329,97 @@ export const INITIAL_SETTLEMENTS: SettlementItem[] = [
     paperRequired: false
   }
 ];
+
+export const INITIAL_BINDINGS: LeaderProductBinding[] = [
+  {
+    id: 'BIND-001',
+    customerId: 'CUST-001',
+    companyName: '杭州星芒优选网络科技有限公司',
+    contactPerson: '李志强',
+    phone: '13812345678',
+    accountType: '一级团长',
+    productId: '694827104921',
+    productName: '【动信通定制】植萃修护玻色因紧致抗皱精华乳 50ml',
+    productImg: 'https://images.unsplash.com/photo-1620916566398-39f1143ab7be?w=200&auto=format&fit=crop&q=80',
+    shopName: '珀莱薇官方旗舰店',
+    price: 139.0,
+    commissionRate: 38.0,
+    status: 'active',
+    boundAt: '2026-08-16 10:20:00',
+    boundBy: '平台管理员 (Admin)',
+    remark: '早秋美妆护肤专场定向独家授权'
+  },
+  {
+    id: 'BIND-002',
+    customerId: 'CUST-001',
+    companyName: '杭州星芒优选网络科技有限公司',
+    contactPerson: '李志强',
+    phone: '13812345678',
+    accountType: '一级团长',
+    productId: '694827104922',
+    productName: '双重降噪蓝牙5.4真无线耳机 游戏低延迟长续航',
+    productImg: 'https://images.unsplash.com/photo-1590658268037-6bf12165a8df?w=200&auto=format&fit=crop&q=80',
+    shopName: '声动智能数码专营店',
+    price: 89.9,
+    commissionRate: 30.0,
+    status: 'active',
+    boundAt: '2026-08-16 11:05:32',
+    boundBy: '平台管理员 (Admin)',
+    remark: '3C爆品直连扶持'
+  },
+  {
+    id: 'BIND-003',
+    customerId: 'CUST-002',
+    companyName: '广州越秀数码优选供应链有限公司',
+    contactPerson: '张婷婷',
+    phone: '13987654321',
+    accountType: '供应链服务商',
+    productId: '694827104924',
+    productName: '智能控温家用多功能空气炸锅 5.5L大容量可视化',
+    productImg: 'https://images.unsplash.com/photo-1585659722983-3a675dabf23d?w=200&auto=format&fit=crop&q=80',
+    shopName: '智厨生活电器旗舰店',
+    price: 199.0,
+    commissionRate: 25.0,
+    status: 'active',
+    boundAt: '2026-08-17 14:30:15',
+    boundBy: '平台管理员 (Admin)',
+    remark: '小家电供应链重点对接'
+  },
+  {
+    id: 'BIND-004',
+    customerId: 'CUST-003',
+    companyName: '成都蜀味天下食品科技有限公司',
+    contactPerson: '王海涛',
+    phone: '13766668888',
+    accountType: 'KA商家',
+    productId: '694827104923',
+    productName: '高山云雾冻干即溶纯黑咖啡 40包无蔗糖',
+    productImg: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?w=200&auto=format&fit=crop&q=80',
+    shopName: '咖意工坊食品专卖',
+    price: 49.9,
+    commissionRate: 40.0,
+    status: 'active',
+    boundAt: '2026-08-17 16:50:00',
+    boundBy: '平台管理员 (Admin)',
+    remark: '秋季丰收节专项招商绑定'
+  },
+  {
+    id: 'BIND-005',
+    customerId: 'CUST-004',
+    companyName: '北京悦动时代文化传媒有限公司',
+    contactPerson: '陈子涵',
+    phone: '13611223344',
+    accountType: '招商机构',
+    productId: '694827104925',
+    productName: '纯棉抗菌高支高密亲肤四件套 1.8m床适用',
+    productImg: 'https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=200&auto=format&fit=crop&q=80',
+    shopName: '悦居品质生活馆',
+    price: 159.0,
+    commissionRate: 35.0,
+    status: 'disabled',
+    boundAt: '2026-08-18 08:15:20',
+    boundBy: '平台管理员 (Admin)',
+    remark: '合作暂停中已解绑'
+  }
+];
+
