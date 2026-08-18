@@ -1,0 +1,6 @@
+{
+  "name": "穿山甲招商平台",
+  "description": "穿山甲招商平台 - 提供商品报名查询与审核、订单中心数据追踪及结算中心财务开票结算管理全流程服务。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
