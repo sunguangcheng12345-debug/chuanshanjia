@@ -1,8 +1,28 @@
-export type TabKey = 'registrations' | 'orders' | 'settlement' | 'accounts' | 'bindings';
+export type TabKey = 'registrations' | 'orders' | 'settlement' | 'brand_pool' | 'accounts' | 'bindings' | 'data_import';
 
 export type UserRole = 'admin' | 'customer';
 
 export type SettlementSubTab = 'settlement_list' | 'invoice_list';
+
+export interface BrandBinding {
+  id: string; // 绑定ID e.g. BND-BR-001
+  brandId: string; // 品牌ID e.g. BR-8801
+  brandName: string; // 品牌名称 e.g. 珀莱雅 PROYA
+  brandLogo?: string; // 品牌Logo图片
+  category: string; // 品牌所属类目 e.g. 美妆护肤
+  customerId: string; // 关联团长公司ID
+  companyName: string; // 关联团长公司名称
+  contactPerson?: string; // 团长联系人
+  phone?: string; // 团长联系电话
+  accountType?: '一级团长' | '招商机构' | 'KA商家' | '供应链服务商';
+  boundAt: string; // 绑定时间 (YYYY-MM-DD HH:mm:ss)
+  expiresAt: string; // 到期自动解绑时间 (默认绑定后+1个月)
+  status: 'active' | 'expiring_soon' | 'expired_unbound'; // 绑定状态
+  boundBy: string; // 绑定人 (如 '平台管理员 (Admin)')
+  authLevel: '独家授权' | '核心一级' | '特约招商' | '通用分销'; // 授权等级
+  exclusiveRate?: number; // 专属佣金/服务费加成 (%)
+  remark?: string; // 备注说明
+}
 
 export interface LeaderProductBinding {
   id: string;

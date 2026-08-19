@@ -17,20 +17,22 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const [showUserMenu, setShowUserMenu] = useState(false);
 
-  // Base tabs visible to all users
+  // Base tabs visible to all users (包括管理员和团长公司)
   const baseTabs: { key: TabKey; label: string }[] = [
     { key: 'registrations', label: '商品报名查询' },
     { key: 'orders', label: '订单中心' },
     { key: 'settlement', label: '结算中心' },
+    { key: 'brand_pool', label: '品牌池' },
   ];
 
-  // Admin accounts see "账号管理" and "团长商品绑定"
+  // Admin accounts see "账号管理", "团长商品绑定" and "全量数据导入"
   const navTabs =
     userRole === 'admin'
       ? [
           ...baseTabs,
           { key: 'accounts' as TabKey, label: '账号管理' },
           { key: 'bindings' as TabKey, label: '团长商品绑定' },
+          { key: 'data_import' as TabKey, label: '全量数据导入' },
         ]
       : baseTabs;
 
@@ -56,11 +58,11 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </div>
 
-          {/* Navigation Tabs: 商品报名查询, 订单中心, 结算中心, 账号管理, 团长商品绑定 */}
+          {/* Navigation Tabs */}
           <nav className="flex items-center gap-1 sm:gap-2 lg:gap-3">
             {navTabs.map((tab) => {
               const isActive = currentTab === tab.key;
-              const isAdminTab = tab.key === 'accounts' || tab.key === 'bindings';
+              const isAdminTab = tab.key === 'accounts' || tab.key === 'bindings' || tab.key === 'data_import';
               return (
                 <button
                   key={tab.key}

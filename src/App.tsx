@@ -7,6 +7,7 @@ import {
   SettlementItem,
   CustomerAccount,
   LeaderProductBinding,
+  BrandBinding,
 } from './types';
 import {
   INITIAL_PRODUCT_REGISTRATIONS,
@@ -14,14 +15,17 @@ import {
   INITIAL_SETTLEMENTS,
   INITIAL_CUSTOMERS,
   INITIAL_BINDINGS,
+  INITIAL_BRAND_BINDINGS,
 } from './mockData';
 
 import { Header } from './components/Header';
 import { ProductRegistrations } from './components/ProductRegistrations';
 import { OrderCenter } from './components/OrderCenter';
 import { SettlementCenter } from './components/SettlementCenter';
+import { BrandPool } from './components/BrandPool';
 import { AccountManagement } from './components/AccountManagement';
 import { ProductBindingManagement } from './components/ProductBindingManagement';
+import { DataImportCenter } from './components/DataImportCenter';
 import {
   UploadInvoiceModal,
   ContractSignModal,
@@ -49,6 +53,7 @@ export default function App() {
   const [settlements, setSettlements] = useState<SettlementItem[]>(INITIAL_SETTLEMENTS);
   const [customers, setCustomers] = useState<CustomerAccount[]>(INITIAL_CUSTOMERS);
   const [bindings, setBindings] = useState<LeaderProductBinding[]>(INITIAL_BINDINGS);
+  const [brandBindings, setBrandBindings] = useState<BrandBinding[]>(INITIAL_BRAND_BINDINGS);
 
   // Modal States
   const [isUploadInvoiceOpen, setIsUploadInvoiceOpen] = useState(false);
@@ -221,6 +226,50 @@ export default function App() {
     showToast('已删除该商品绑定记录');
   };
 
+  // Brand Pool Handlers
+  const handleAddBrandBinding = (newBinding: Omit<BrandBinding, 'id'>) => {
+    const created: BrandBinding = {
+      ...newBinding,
+      id: `BND-BR-${String(brandBindings.length + 1).padStart(3, '0')}`,
+    };
+    setBrandBindings([created, ...brandBindings]);
+  };
+
+  const handleRenewBrandBinding = (bindingId: string, extensionMonths: number = 1) => {
+    setBrandBindings((prev) =>
+      prev.map((b) => {
+        if (b.id !== bindingId) return b;
+        // Compute new expiration date by adding extensionMonths to current expiresAt or now
+        const baseDate = new Date(b.expiresAt.replace(/-/g, '/'));
+        const now = new Date('2026-08-19T01:15:00');
+        const start = baseDate > now ? baseDate : now;
+        start.setMonth(start.getMonth() + extensionMonths);
+        const pad = (n: number) => String(n).padStart(2, '0');
+        const newExpiresAt = `${start.getFullYear()}-${pad(start.getMonth() + 1)}-${pad(start.getDate())} ${pad(start.getHours())}:${pad(start.getMinutes())}:${pad(start.getSeconds())}`;
+
+        return {
+          ...b,
+          expiresAt: newExpiresAt,
+          status: 'active',
+        };
+      })
+    );
+  };
+
+  const handleUnbindBrand = (bindingId: string) => {
+    setBrandBindings((prev) =>
+      prev.map((b) =>
+        b.id === bindingId
+          ? {
+              ...b,
+              status: 'expired_unbound',
+              remark: `${b.remark ? b.remark + ' · ' : ''}手动提前解绑`,
+            }
+          : b
+      )
+    );
+  };
+
   return (
     <div className="min-h-screen bg-[#f5f6f8] text-slate-800 flex flex-col font-sans antialiased selection:bg-rose-500 selection:text-white">
       {/* 1. Header (Navigation & User Badge with Admin toggle) */}
@@ -267,6 +316,18 @@ export default function App() {
           />
         )}
 
+        {/* 品牌池 (管理员和团长公司均可见并可访问) */}
+        {currentTab === 'brand_pool' && (
+          <BrandPool
+            userRole={userRole}
+            customers={customers}
+            brandBindings={brandBindings}
+            onAddBrandBinding={handleAddBrandBinding}
+            onRenewBrandBinding={handleRenewBrandBinding}
+            onUnbindBrand={handleUnbindBrand}
+          />
+        )}
+
         {/* 账号管理 (只有 Admin 角色可见并可访问) */}
         {currentTab === 'accounts' && userRole === 'admin' && (
           <AccountManagement
@@ -288,6 +349,11 @@ export default function App() {
             onUpdateBinding={handleUpdateBinding}
             onDeleteBinding={handleDeleteBinding}
           />
+        )}
+
+        {/* 全量数据导入 (只有 Admin 角色可见并可访问) */}
+        {currentTab === 'data_import' && userRole === 'admin' && (
+          <DataImportCenter />
         )}
       </main>
 
